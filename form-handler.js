@@ -10,7 +10,7 @@ const FormHandler = {
         'address', 'city', 'state', 'zipCode', 'country',
         'linkedinUrl', 'portfolioUrl', 'additionalInfo', 'coverLetter',
         'gender', 'hispanic', 'race', 'veteran', 'disability',
-        'citizenship', 'sponsorship'
+        'citizenship', 'sponsorship', 'citizenshipEU', 'sponsorshipEU'
     ],
 
     /**

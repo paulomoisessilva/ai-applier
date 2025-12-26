@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hired Always - AI Job Application Assistant</title>
     <style>
         /* General Styles */
         body {
-            width: 400px;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
             background-color: #f9fafb;
             padding: 1rem;
             font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -203,7 +207,33 @@
     </div>
 
     <div class="form-container space-y-3 custom-scrollbar">
-        <h2 class="section-header">Personal Information</h2>
+        <h2 class="section-header" data-i18n="section.resume">Resume & Information</h2>
+        <div>
+            <label for="resumeFile" data-i18n="field.resume">Upload Resume/CV (.pdf, .docx, .txt)</label>
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" multiple>
+            <p id="resumeFileName"></p>
+            <button type="button" id="parseResume" style="margin-top: 0.5rem; padding: 0.375rem 0.75rem; font-size: 0.75rem; background-color: #8b5cf6; color: white; border: none; border-radius: 0.375rem; cursor: pointer;" data-i18n="button.parseResume">Auto-fill from Resume</button>
+            <button type="button" id="reprocessResumeBtn" style="margin-top: 0.5rem; margin-left: 0.5rem; padding: 0.375rem 0.75rem; font-size: 0.75rem; background-color: #f59e0b; color: white; border: none; border-radius: 0.375rem; cursor: pointer; display: none;" data-i18n="button.reprocessResume">Reprocess Resume</button>
+            <button type="button" id="viewResumeJson" style="margin-top: 0.5rem; margin-left: 0.5rem; padding: 0.375rem 0.75rem; font-size: 0.75rem; background-color: #10b981; color: white; border: none; border-radius: 0.375rem; cursor: pointer;" data-i18n="button.viewJson">View/Edit Resume JSON</button>
+            <p id="parseStatus" style="font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem;"></p>
+            <p style="font-size: 0.75rem; color: #6b7280; margin-top: 0.5rem;" data-i18n="msg.resumeUploadHelp">For best results, upload a .txt version of your resume.</p>
+            <details style="margin-top: 0.5rem;">
+                <summary style="font-size: 0.75rem; color: #6b7280; cursor: pointer;">🔍 Debug Logs (click to view)</summary>
+                <pre id="debugLogs" style="font-size: 0.7rem; max-height: 200px; overflow-y: auto; background: #f3f4f6; padding: 0.5rem; border-radius: 0.25rem; margin-top: 0.5rem; white-space: pre-wrap; word-wrap: break-word;"></pre>
+                <button type="button" id="copyLogsBtn" style="margin-top: 0.25rem; padding: 0.25rem 0.5rem; font-size: 0.7rem; background-color: #6b7280; color: white; border: none; border-radius: 0.25rem; cursor: pointer;">Copy Logs</button>
+            </details>
+        </div>
+        <div>
+            <label for="additionalInfo" data-i18n="field.additionalInfo">Key Skills / Additional Info</label>
+            <textarea id="additionalInfo" rows="3" data-i18n="field.additionalInfo" placeholder="e.g., Expert in Python, 10+ years of experience in project management..."></textarea>
+        </div>
+        <div>
+            <label for="coverLetter" data-i18n="field.coverLetter">Cover Letter (optional - will be used instead of AI-generated)</label>
+            <textarea id="coverLetter" rows="6" data-i18n="field.coverLetter" placeholder="Enter your cover letter here. If provided, this will be used instead of generating one with AI..." style="width: 100%; margin-bottom: 8px;"></textarea>
+            <button id="analyzeJobBtn" type="button" style="padding: 8px 16px; white-space: nowrap; width: 100%; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;" title="Analyze job posting and generate cover letter">📄 Analyze Job</button>
+        </div>
+
+        <h2 class="section-header" data-i18n="section.personal">Personal Information</h2>
         <div class="grid-cols-2">
             <div>
                 <label for="firstName">First Name</label>
@@ -227,8 +257,8 @@
         <input type="url" id="linkedinUrl" placeholder="LinkedIn URL">
         <input type="url" id="portfolioUrl" placeholder="Portfolio/Website URL">
         
-        <h2 class="section-header">Demographic Information (Optional)</h2>
-        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">These fields are optional and will only be used to autofill EEOC/demographic questions on job applications. Leave blank to decline answering.</p>
+        <h2 class="section-header" data-i18n="section.demographic">Demographic Information (Optional)</h2>
+        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;" data-i18n="msg.demographicOptional">These fields are optional and will only be used to autofill EEOC/demographic questions on job applications. Leave blank to decline answering.</p>
 
         <div>
             <label for="gender">Gender</label>
@@ -304,7 +334,7 @@
         </div>
 
         <div>
-            <label for="sponsorship">Do you now or will you in the future require visa sponsorship?</label>
+            <label for="sponsorship">Do you now or will you in the future require visa sponsorship for the U.S.?</label>
             <select id="sponsorship">
                 <option value="">Select sponsorship status</option>
                 <option value="No, I do not require sponsorship">No, I do not require sponsorship</option>
@@ -315,21 +345,28 @@
             </select>
         </div>
 
-        <h2 class="section-header">Resume & Information</h2>
         <div>
-            <label for="resumeFile">Upload Resume/CV (.pdf, .docx, .txt)</label>
-            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt">
-            <p id="resumeFileName"></p>
-            <button type="button" id="parseResume" style="margin-top: 0.5rem; padding: 0.375rem 0.75rem; font-size: 0.75rem; background-color: #8b5cf6; color: white; border: none; border-radius: 0.375rem; cursor: pointer;">Auto-fill from Resume</button>
-            <p id="parseStatus" style="font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem;"></p>
+            <label for="citizenshipEU">Are you authorized to work in the European Union / Europe?</label>
+            <select id="citizenshipEU">
+                <option value="">Select authorization status</option>
+                <option value="Yes, I am an EU citizen">Yes, I am an EU citizen</option>
+                <option value="Yes, I am authorized to work in the EU">Yes, I am authorized to work in the EU</option>
+                <option value="No, I am not authorized to work in the EU">No, I am not authorized to work in the EU</option>
+                <option value="I am authorized to work in the EU">I am authorized to work in the EU</option>
+                <option value="Yes, I have work authorization in the EU">Yes, I have work authorization in the EU</option>
+            </select>
         </div>
+
         <div>
-            <label for="additionalInfo">Key Skills / Additional Info</label>
-            <textarea id="additionalInfo" rows="3" placeholder="e.g., Expert in Python, 10+ years of experience in project management..."></textarea>
-        </div>
-        <div>
-            <label for="coverLetter">Cover Letter (optional - will be used instead of AI-generated)</label>
-            <textarea id="coverLetter" rows="6" placeholder="Enter your cover letter here. If provided, this will be used instead of generating one with AI..."></textarea>
+            <label for="sponsorshipEU">Do you now or will you in the future require visa sponsorship for the EU/Europe?</label>
+            <select id="sponsorshipEU">
+                <option value="">Select sponsorship status</option>
+                <option value="No, I do not require sponsorship">No, I do not require sponsorship</option>
+                <option value="Yes, I require sponsorship now">Yes, I require sponsorship now</option>
+                <option value="Yes, I will require sponsorship in the future">Yes, I will require sponsorship in the future</option>
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+            </select>
         </div>
     </div>
 
@@ -337,21 +374,78 @@
         <div id="licenseInfo" style="text-align: center; margin-bottom: 0.75rem; font-size: 0.875rem;">
             <span style="color: #10b981; font-weight: bold;">✓ 100% FREE Forever</span>
         </div>
+        <div id="autofillProgress" style="display: none; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span id="progressText" style="font-size: 0.875rem; font-weight: 500; color: #4b5563;">Processando...</span>
+                <span id="progressCount" style="font-size: 0.75rem; color: #6b7280;">0/0</span>
+            </div>
+            <div style="width: 100%; height: 8px; background-color: #e5e7eb; border-radius: 4px; overflow: hidden;">
+                <div id="progressBar" style="height: 100%; background-color: #4f46e5; width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+            <div id="progressList" style="margin-top: 0.75rem; max-height: 200px; overflow-y: auto; font-size: 0.75rem;">
+                <!-- Lista de campos será preenchida dinamicamente -->
+            </div>
+        </div>
         <div id="status"></div>
         <div class="button-container">
-            <button id="save">Save Information</button>
-            <button id="autofill">Autofill Page</button>
+            <button id="save" data-i18n="button.save">Save Information</button>
+            <button id="autofill" data-i18n="button.autofill">Autofill Page</button>
         </div>
         <div class="tracker-link">
-            <button id="viewTracker">View Application Tracker</button>
+            <button id="viewTracker" data-i18n="button.viewTracker">View Application Tracker</button>
+        </div>
+        <div style="text-align: center; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #e5e7eb;">
+            <button id="downloadPromptLogs" style="background-color: #6366f1; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; font-weight: 600; font-size: 0.875rem; width: 100%;">
+                📥 Download AI Prompt Logs
+            </button>
+            <button id="copyPromptLogs" style="background-color: #10b981; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; font-weight: 600; font-size: 0.875rem; width: 100%; margin-top: 0.5rem;">
+                📋 Copy AI Prompt Logs
+            </button>
+            <button id="resetPromptLogs" style="background-color: #ef4444; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; font-weight: 600; font-size: 0.875rem; width: 100%; margin-top: 0.5rem;">
+                🔄 Reset Prompt Logs
+            </button>
+            <div style="margin-top: 0.75rem; padding: 0.75rem; background-color: #fef3c7; border: 1px solid #fbbf24; border-radius: 0.375rem; font-size: 0.75rem;">
+                <label for="debugApiLimit" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #92400e;">🔧 Debug: API Call Limit</label>
+                <input type="number" id="debugApiLimit" min="0" value="5" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.25rem; font-size: 0.875rem;">
+                <p style="margin-top: 0.5rem; color: #78350f; font-size: 0.7rem; line-height: 1.4;">Set to 0 to disable limit. Only the first X API calls will execute during autofill. Useful for testing.</p>
+                <label style="display: flex; align-items: center; margin-top: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="debugSkipApiCalls" style="margin-right: 0.5rem; cursor: pointer;">
+                    <span style="color: #78350f; font-size: 0.75rem; font-weight: 500;">Skip API calls (only save logs)</span>
+                </label>
+            </div>
         </div>
     </div>
 
+    <!-- Job Analysis Modal -->
+    <div id="jobAnalysisModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 24px; border-radius: 8px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+            <h2 style="margin-top: 0; margin-bottom: 16px; font-size: 1.25rem; font-weight: 600;">Analyze Job Posting & Generate Cover Letter</h2>
+            <div style="margin-bottom: 16px;">
+                <button id="extractFromPageBtn" type="button" style="width: 100%; padding: 10px; margin-bottom: 8px; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">📄 Extract from Current Page</button>
+                <p style="font-size: 0.875rem; color: #6b7280; margin: 8px 0;">Or paste the job description below:</p>
+                <textarea id="jobDescriptionText" rows="10" placeholder="Paste the job description, requirements, and details here..." style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; font-size: 0.875rem;"></textarea>
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button id="cancelJobAnalysisBtn" type="button" style="padding: 8px 16px; background: #e5e7eb; color: #374151; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Cancel</button>
+                <button id="generateCoverLetterBtn" type="button" style="padding: 8px 16px; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Generate Cover Letter</button>
+            </div>
+            <div id="jobAnalysisStatus" style="margin-top: 16px; padding: 12px; border-radius: 6px; display: none;"></div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="language-detector.js"></script>
+    <script src="i18n.js"></script>
+    <script src="resume-parser.js"></script>
+    <script src="company-custom-data.js"></script>
+    <script src="form-reviewer.js"></script>
+    <script src="interactive-filler.js"></script>
     <script src="utils.js"></script>
     <script src="ats-config.js"></script>
     <script src="job-extractor.js"></script>
     <script src="form-handler.js"></script>
     <script src="rating-manager.js"></script>
+    <script src="prompt-logger.js"></script>
     <script src="popup.js"></script>
 </body>
 </html>

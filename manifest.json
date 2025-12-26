@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Hired Always - AI Job Application Assistant",
-  "version": "3.5",
+  "version": "4.0",
   "description": "100% FREE AI job autofill - Fill applications instantly and track your job search. No ads, no subscriptions!",
-  "permissions": ["storage", "scripting", "activeTab"],
+  "permissions": ["storage", "scripting", "activeTab", "sidePanel"],
   "host_permissions": [
     "*://job-boards.greenhouse.io/*",
     "*://boards.greenhouse.io/*",
@@ -16,14 +16,19 @@
     "*://*.smartrecruiters.com/*"
   ],
   "action": {
-    "default_popup": "popup.html",
     "default_icon": {
       "16": "images/icon16.png",
       "48": "images/icon48.png",
       "128": "images/icon128.png"
     }
   },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
   "options_page": "tracker.html",
+  "background": {
+    "service_worker": "background.js"
+  },
   "icons": {
     "16": "images/icon16.png",
     "48": "images/icon48.png",

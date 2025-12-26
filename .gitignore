@@ -13,6 +13,7 @@ hiredalways.json
 *_key.txt
 *_secret.txt
 credentials.json
+config.js
 
 # Python cache
 __pycache__/

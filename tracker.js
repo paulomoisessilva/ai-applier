@@ -288,6 +288,11 @@ function getFilteredApplications() {
 // Create application card HTML
 function createApplicationCard(app) {
     const daysSince = getDaysSinceApplication(app.applicationDate);
+    const autofillDetails = app.autofillDetails || null;
+    const completionPercentage = autofillDetails ? autofillDetails.completionPercentage : null;
+    const completionColor = completionPercentage >= 90 ? '#10b981' : 
+                            completionPercentage >= 70 ? '#f59e0b' : 
+                            completionPercentage !== null ? '#ef4444' : null;
 
     return `
         <div class="application-card" data-id="${app.id}">
@@ -314,6 +319,14 @@ function createApplicationCard(app) {
                     </svg>
                     Applied ${daysSince} day${daysSince !== 1 ? 's' : ''} ago
                 </div>
+                ${completionPercentage !== null ? `
+                    <div class="card-detail" style="color: ${completionColor}; font-weight: 600;">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Form ${completionPercentage}% complete
+                    </div>
+                ` : ''}
                 ${app.salary ? `
                     <div class="card-detail">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -370,6 +383,40 @@ function openDetailsModal(id) {
         notesContainer.style.display = 'flex';
     } else {
         notesContainer.style.display = 'none';
+    }
+
+    // Autofill Details
+    const autofillSection = document.getElementById('autofillDetailsSection');
+    if (app.autofillDetails) {
+        const details = app.autofillDetails;
+        const completionPercentage = details.completionPercentage || 0;
+        const completionColor = completionPercentage >= 90 ? '#10b981' : 
+                                completionPercentage >= 70 ? '#f59e0b' : '#ef4444';
+        
+        const completionEl = document.getElementById('detailsCompletion');
+        if (completionEl) {
+            completionEl.textContent = completionPercentage + '%';
+            completionEl.style.color = completionColor;
+        }
+        
+        UIUtils.setTextContent(document.getElementById('detailsFieldsFilled'), 
+            `${details.filledFields || 0} / ${details.totalFields || 0}`);
+        UIUtils.setTextContent(document.getElementById('detailsTotalFields'), 
+            details.totalFields || 0);
+        UIUtils.setTextContent(document.getElementById('detailsLanguage'), 
+            details.language === 'pt' ? 'Portuguese' : 'English');
+        
+        autofillSection.style.display = 'block';
+    } else {
+        autofillSection.style.display = 'none';
+    }
+
+    // Custom Data Reference
+    const customDataRefEl = document.getElementById('detailsCustomDataRef');
+    if (app.customDataRef && customDataRefEl) {
+        customDataRefEl.style.display = 'block';
+    } else if (customDataRefEl) {
+        customDataRefEl.style.display = 'none';
     }
 
     // Timeline

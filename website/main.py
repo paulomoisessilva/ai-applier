@@ -268,6 +268,14 @@ async def test_ads():
         content = f.read()
     return HTMLResponse(content=content)
 
+@app.get("/test-job-forms.html", response_class=HTMLResponse)
+@app.get("/test-forms", response_class=HTMLResponse)
+async def test_job_forms():
+    """Test page for job application forms"""
+    with open("test-job-forms.html", "r", encoding="utf-8") as f:
+        content = f.read()
+    return HTMLResponse(content=content)
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8080))

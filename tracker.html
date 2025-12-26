@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -197,6 +197,31 @@
                     <div class="detail-item full-width" id="detailsNotesContainer">
                         <span class="detail-label">Notes:</span>
                         <p id="detailsNotes">-</p>
+                    </div>
+                    <div class="autofill-details-section" id="autofillDetailsSection" style="display: none; margin-top: 1.5rem; padding: 1rem; background: #f3f4f6; border-radius: 8px;">
+                        <h4 style="margin-top: 0; margin-bottom: 1rem;">Autofill Details</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+                            <div>
+                                <span class="detail-label">Completion:</span>
+                                <span id="detailsCompletion" style="font-weight: 600; font-size: 1.25rem;">-</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Fields Filled:</span>
+                                <span id="detailsFieldsFilled">-</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Total Fields:</span>
+                                <span id="detailsTotalFields">-</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Language:</span>
+                                <span id="detailsLanguage">-</span>
+                            </div>
+                        </div>
+                        <div id="detailsCustomDataRef" style="display: none; margin-top: 0.5rem; font-size: 0.875rem; color: #6b7280;">
+                            <span class="detail-label">Custom Data:</span>
+                            <span>Available for this company</span>
+                        </div>
                     </div>
                     <div class="timeline-section">
                         <h4>Application Timeline</h4>
