@@ -137,7 +137,6 @@ try {
             debugApiLimitInput.addEventListener('change', (e) => {
                 const limit = parseInt(e.target.value) || 0;
                 chrome.storage.local.set({ debugApiCallLimit: limit });
-                console.log(`🔧 DEBUG MODE: API call limit updated to ${limit}`);
                 if (statusEl) {
                     statusEl.textContent = `🔧 Debug limit set to ${limit === 0 ? 'unlimited' : limit}`;
                     statusEl.style.color = '#f59e0b';
@@ -160,7 +159,6 @@ try {
             debugSkipApiCallsCheckbox.addEventListener('change', (e) => {
                 const skip = e.target.checked;
                 chrome.storage.local.set({ debugSkipApiCalls: skip });
-                console.log(`🔧 DEBUG MODE: Skip API calls set to ${skip}`);
                 if (statusEl) {
                     statusEl.textContent = `🔧 ${skip ? 'API calls will be skipped (logs only)' : 'API calls enabled'}`;
                     statusEl.style.color = '#f59e0b';
@@ -175,18 +173,12 @@ try {
             downloadPromptLogsBtn.addEventListener('click', async () => {
                 if (typeof PromptLogger !== 'undefined' && PromptLogger.downloadLogs) {
                     try {
-                        console.log('Hired Always: Starting download, checking storage...');
-                        
                         // First, check what's in storage
                         const storageCheck = await chrome.storage.local.get(['promptLogs', 'promptLogsTimestamp']);
-                        console.log('Hired Always: Storage check - has promptLogs:', !!storageCheck.promptLogs, 
-                                   'timestamp:', storageCheck.promptLogsTimestamp,
-                                   'prompts count:', storageCheck.promptLogs?.prompts?.length || 0);
                         
                         // Load logs from storage before downloading
                         if (PromptLogger.loadFromStorage) {
                             await PromptLogger.loadFromStorage();
-                            console.log('Hired Always: Logs loaded from storage, total in memory:', PromptLogger.logs?.length || 0);
                         }
                         
                         // Check if we have any logs
@@ -196,7 +188,6 @@ try {
                                 PromptLogger.logs = storageCheck.promptLogs.prompts;
                                 PromptLogger.sessionId = storageCheck.promptLogs.sessionId || PromptLogger.sessionId;
                                 PromptLogger.startTime = storageCheck.promptLogs.startTime || PromptLogger.startTime;
-                                console.log('Hired Always: Loaded logs directly from storage, count:', PromptLogger.logs.length);
                             } else {
                                 throw new Error('No prompt logs found in storage. Make sure you have run autofill at least once.');
                             }
@@ -272,8 +263,6 @@ try {
                         statusEl.style.color = '#10b981';
                         setTimeout(() => statusEl.textContent = '', 3000);
                     }
-                    
-                    console.log('✅ Prompt logs reset successfully');
                 } catch (error) {
                     console.error('Error resetting prompt logs:', error);
                     if (statusEl) {
@@ -395,29 +384,19 @@ try {
         }
 
         // Load saved data when the popup opens
-        console.log('🔍 DEBUG: About to load saved data from storage...');
-        console.log('🔍 DEBUG: textFields to load:', textFields);
         chrome.storage.local.get([...textFields, 'resumeFileName', 'resume'], function(result) {
-            console.log('🔍 DEBUG: Storage callback received');
-            console.log('🔍 DEBUG: chrome.runtime.lastError?', chrome.runtime.lastError);
             if (chrome.runtime.lastError) { 
                 console.error("❌ Error loading data:", chrome.runtime.lastError.message);
                 return;
             }
-            console.log('🔍 DEBUG: Storage result keys:', Object.keys(result || {}));
-            console.log('🔍 DEBUG: Storage result values:', result);
             
             let loadedCount = 0;
             textFields.forEach(field => {
                 const el = document.getElementById(field);
-                console.log(`🔍 DEBUG: Field "${field}": element found? ${!!el}, has value in storage? ${!!result[field]}, value: ${result[field]}`);
                 if (el) {
                     if (result[field]) {
                         el.value = result[field];
                         loadedCount++;
-                        console.log(`✅ Loaded "${field}": "${result[field]}"`);
-                    } else {
-                        console.log(`⚠️ Field "${field}" has no value in storage`);
                     }
                 } else {
                     // Only log as warning (not error) for fields that might not exist in DOM
@@ -425,13 +404,9 @@ try {
                     console.warn(`⚠️ Element with id="${field}" not found in DOM (this is OK if it's a hidden/internal field)`);
                 }
             });
-            console.log(`✅ Loaded ${loadedCount} fields from storage`);
             
             if (result.resumeFileName && resumeFileNameEl) {
                 resumeFileNameEl.textContent = `Saved file: ${result.resumeFileName}`;
-                console.log('✅ Resume filename loaded:', result.resumeFileName);
-            } else {
-                console.log('⚠️ Resume filename not found or element not available');
             }
             // parsedResumeData is loaded but not displayed - it's used for autofill
         });
@@ -442,7 +417,7 @@ try {
                 // Only save if not already in storage or if different
                 if (!result.googleApiKey || result.googleApiKey !== CONFIG.GOOGLE_AI_API_KEY) {
                     chrome.storage.local.set({ googleApiKey: CONFIG.GOOGLE_AI_API_KEY }, function() {
-                        console.log('✅ API key from config.js saved to storage');
+                        // API key saved silently
                     });
                 }
             });
@@ -464,8 +439,6 @@ try {
                     chrome.storage.local.set(dataToSave, function() {
                         if (chrome.runtime.lastError) {
                             console.error('Auto-save error:', chrome.runtime.lastError);
-                        } else {
-                            console.log('✅ Form fields auto-saved');
                         }
                     });
                 }
@@ -511,14 +484,12 @@ try {
             }
             debugLogEl.textContent += logMessage + '\n\n';
             debugLogEl.scrollTop = debugLogEl.scrollHeight;
-            // Also log to console
-            console.log(message, data || '');
         };
 
         // Load PromptLogger logs from storage when popup opens
         if (typeof PromptLogger !== 'undefined' && PromptLogger.loadFromStorage) {
             PromptLogger.loadFromStorage().then(() => {
-                console.log('Hired Always: PromptLogger logs loaded on popup open, total:', PromptLogger.logs?.length || 0);
+                // Logs loaded silently
             }).catch((error) => {
                 console.warn('Hired Always: Could not load PromptLogger logs on popup open:', error);
                 // Initialize if loading fails and no logs exist
@@ -675,7 +646,6 @@ try {
                         return ''; // Return empty string to skip this call
                     }
                     window._debugApiCallCount++;
-                    console.log(`🔧 DEBUG MODE: API call ${window._debugApiCallCount}/${limit}`);
                 }
             }
             
@@ -763,11 +733,8 @@ try {
                 const aiResponse = result.candidates?.[0]?.content?.parts?.[0]?.text.trim() || "";
 
                 // Log successful AI responses for debugging
-                if (aiResponse) {
-                    console.log('✅ AI Response received:', aiResponse.substring(0, 100) + (aiResponse.length > 100 ? '...' : ''));
-                } else {
+                if (!aiResponse) {
                     console.warn('⚠️ Empty AI response received');
-                    console.log('Raw AI result:', JSON.stringify(result, null, 2));
                 }
 
                 return aiResponse;
@@ -880,7 +847,6 @@ try {
 
                     if (existingData.parsedResumeData && (!newFiles || newFiles.length === 0)) {
                         // Already have data and no new file - skip processing
-                        console.log('✅ Using existing parsed resume data');
                         parseStatusEl.textContent = isPortuguese 
                             ? '✅ Usando dados do currículo já processados'
                             : '✅ Using existing parsed resume data';
@@ -1158,7 +1124,6 @@ try {
                         await new Promise(resolve => {
                             chrome.storage.local.set({ resumeText: allResumeText.trim() }, resolve);
                         });
-                        console.log(`✅ Saved resume text to storage (${allResumeText.length} characters)`);
                     }
 
                     // Map to form fields
@@ -1187,7 +1152,6 @@ try {
                         fileCount: parsedDataArray.length
                     };
                     addDebugLog('📋 Resume Parsing Complete', debugLog);
-                    console.log('📋 Resume Parsing Debug Log (copy this):', JSON.stringify(debugLog, null, 2));
                     // Also log to our debug endpoint
                     fetch('http://127.0.0.1:7245/ingest/72cb7de1-6c01-4e2b-9456-ac785ed71789',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'popup.js:201',message:'Mapped fields after parsing',data:debugLog,timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'A'})}).catch(()=>{});
 
@@ -1247,8 +1211,6 @@ try {
                         chrome.storage.local.set(dataToSave, function() {
                             if (chrome.runtime.lastError) {
                                 console.error('Auto-save error:', chrome.runtime.lastError);
-                            } else {
-                                console.log('✅ Form data auto-saved to storage');
                             }
                         });
                     }
@@ -1820,7 +1782,6 @@ Generate the letter now strictly following these rules.`;
                         return;
                     }
 
-                    console.log('✓ User data loaded successfully');
                     statusEl.textContent = 'Autofilling...';
 
                     // First, check if the page contains an iframe-based application form
@@ -1876,15 +1837,12 @@ Generate the letter now strictly following these rules.`;
                                     target: {tabId: tabs[0].id, allFrames: true},
                                     files: ['prompt-logger.js']
                                 }).then(() => {
-                                    console.log('✓ prompt-logger.js injected successfully');
-                                    
                                     // Now inject the autofill function
                                     return chrome.scripting.executeScript({
                                         target: {tabId: tabs[0].id, allFrames: true},
                                         function: autofillPage
                                     });
                                 }).then(() => {
-                                     console.log('✓ Autofill script injection successful, waiting for completion...');
                                      statusEl.textContent = 'Autofilling form fields...';
 
                                      // Wait for autofill to complete by checking storage
@@ -1902,7 +1860,6 @@ Generate the letter now strictly following these rules.`;
                                              });
                                              
                                              if (result._autofillCompleted) {
-                                                 console.log('✓ Autofill completed, starting review...');
                                                  statusEl.textContent = t('status.autofillComplete') || 'Autofill complete! Reviewing form...';
                                                  
                                                  // Clear the completion flag
@@ -1922,9 +1879,8 @@ Generate the letter now strictly following these rules.`;
                                                  return;
                                              }
                                              
-                                             attempts++;
-                                             console.log(`⏳ Waiting for autofill to complete... (${attempts}/${maxAttempts})`);
-                                         }
+                                            attempts++;
+                                        }
                                          
                                          // If we get here, autofill took too long, proceed anyway
                                          console.warn('⚠️ Autofill timeout - proceeding with review anyway');
@@ -1957,7 +1913,6 @@ Generate the letter now strictly following these rules.`;
                         });
                     } else {
                         // Already on ATS domain, skip iframe detection and proceed with autofill
-                        console.log('Already on ATS domain, proceeding with direct autofill');
 
                         // First save userData to storage so the injected script can access it
                         chrome.storage.local.set({
@@ -1979,7 +1934,6 @@ Generate the letter now strictly following these rules.`;
                                 target: {tabId: tabs[0].id, allFrames: true},
                                 function: autofillPage
                             }).then(() => {
-                                 console.log('✓ Autofill script injection successful, waiting for completion...');
                                  // #region agent log - After script injection
                                  fetch('http://127.0.0.1:7245/ingest/72cb7de1-6c01-4e2b-9456-ac785ed71789',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'popup.js:1200',message:'Autofill script injected successfully',data:{timestamp:Date.now()},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'AUTOFILL1'})}).catch(()=>{});
                                  // #endregion
@@ -2000,7 +1954,6 @@ Generate the letter now strictly following these rules.`;
                                          });
                                          
                                          if (result._autofillCompleted) {
-                                             console.log('✓ Autofill completed');
                                              statusEl.textContent = 'Autofill complete! Saving to tracker...';
                                              
                                              // Clear the completion flag
@@ -2017,9 +1970,8 @@ Generate the letter now strictly following these rules.`;
                                              return;
                                          }
                                          
-                                         attempts++;
-                                         console.log(`⏳ Waiting for autofill to complete... (${attempts}/${maxAttempts})`);
-                                     }
+                                            attempts++;
+                                        }
                                      
                                      // If we get here, autofill took too long, proceed anyway
                                      console.warn('⚠️ Autofill timeout - proceeding with tracker save anyway');
@@ -2162,9 +2114,6 @@ Generate the letter now strictly following these rules.`;
 // Save current job application to tracker
 function saveCurrentApplicationToTracker(tab, statusEl) {
     try {
-        console.log('🔄 Starting tracker save process...');
-        console.log('   Tab ID:', tab.id);
-        console.log('   Tab URL:', tab.url);
 
         // Extract company and job title from page (async function)
         chrome.scripting.executeScript({
@@ -2191,7 +2140,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                 console.error('   Full result object:', results[0]);
             } else {
                 jobInfo = results[0].result;
-                console.log('✅ Successfully extracted job info:', jobInfo);
             }
 
             chrome.storage.local.get(['jobApplications', '_lastFormReview', 'companyCustomData'], function(result) {
@@ -2210,9 +2158,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                 }
 
                 // Debug: Log what was extracted
-                console.log('📊 Tracker received job info:', jobInfo);
-                console.log('  • URL:', tab.url);
-                console.log('  • Review data:', review ? 'Found' : 'Not found');
 
                     // Check if this job was already added (by URL)
                     const existingApp = applications.find(app => app.jobUrl === tab.url);
@@ -2223,11 +2168,9 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
 
                     // If company is missing or empty, try to extract from URL
                     if (!jobInfo.company || jobInfo.company === '') {
-                        console.log('🔍 Company not found, attempting URL extraction...');
                         const urlMatch = tab.url.match(/(?:greenhouse\.io|lever\.co|myworkdayjobs\.com|ashbyhq\.com|bamboohr\.com|gem\.com|jobvite\.com|smartrecruiters\.com)\/([^\/\?]+)/);
                         if (urlMatch && urlMatch[1]) {
                             jobInfo.company = urlMatch[1].split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-                            console.log('✓ Company extracted from URL:', jobInfo.company);
                         } else {
                             jobInfo.company = 'Unknown Company';
                             console.log('⚠ Using fallback: Unknown Company');
@@ -2241,7 +2184,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                     }
 
                     // At this point, both should have values
-                    console.log('✓ Final values - Company:', jobInfo.company, '| Position:', jobInfo.position);
 
                     // Build notes with extracted metadata
                     let notes = 'Auto-saved from extension';
@@ -2306,7 +2248,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                                         setTimeout(() => statusEl.textContent = '', 4000);
                                     }
                                 } else {
-                                    console.log('✅ Job application UPDATED in tracker:', existingApp.company, '-', existingApp.position);
                                     if (statusEl) {
                                         statusEl.textContent = '✓ Autofill complete & tracked! (updated)';
                                         setTimeout(() => statusEl.textContent = '', 3000);
@@ -2367,7 +2308,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                                         setTimeout(() => statusEl.textContent = '', 4000);
                                     }
                                 } else {
-                                    console.log('✅ Job application CREATED in tracker:', newApp.company, '-', newApp.position);
                                     if (statusEl) {
                                         statusEl.textContent = '✓ Autofill complete & tracked!';
                                         setTimeout(() => statusEl.textContent = '', 3000);
@@ -2378,7 +2318,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                 });
         }).catch(err => {
             console.error('❌ Error executing extractJobInfo script:', err);
-            console.log('⚠️ Proceeding with tracker save using URL-based fallbacks...');
 
             // Even if extraction fails completely, still save the application with fallback values
             chrome.storage.local.get(['jobApplications'], function(result) {
@@ -2396,7 +2335,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
 
                 if (existingApp) {
                     existingApp.updatedAt = new Date().toISOString();
-                    console.log('✅ Job application UPDATED in tracker (fallback)');
                     if (statusEl) {
                         statusEl.textContent = '✓ Autofill complete & tracked! (updated)';
                         setTimeout(() => statusEl.textContent = '', 3000);
@@ -2424,7 +2362,6 @@ function saveCurrentApplicationToTracker(tab, statusEl) {
                     };
 
                     applications.push(newApp);
-                    console.log('✅ Job application CREATED in tracker (fallback):', newApp.company);
                     if (statusEl) {
                         statusEl.textContent = '✓ Autofill complete & tracked!';
                         setTimeout(() => statusEl.textContent = '', 3000);
@@ -2507,8 +2444,6 @@ function detectIframeForm() {
 
 // Extract job information from page - returns a promise for async AI extraction
 async function extractJobInfo() {
-    console.log('🔍 extractJobInfo: Starting job info extraction...');
-    console.log('   Current URL:', window.location.href);
 
     // Extract job title with enhanced selectors
     let jobTitle = document.querySelector('h1')?.innerText ||
@@ -2860,97 +2795,56 @@ async function autofillPage() {
         fetch('http://127.0.0.1:7245/ingest/72cb7de1-6c01-4e2b-9456-ac785ed71789',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'popup.js:2079',message:'autofillPage function started',data:{timestamp:Date.now()},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'AUTOFILL2'})}).catch(()=>{});
         // #endregion
         
-        console.log("🚀🚀🚀 Hired Always: Starting autofill process...");
-        console.log("🚀 autofillPage function called");
-        console.log("🚀 Current URL:", window.location.href);
-        console.log("🚀 Document ready state:", document.readyState);
-        console.log("🚀 About to initialize debug settings...");
-        console.log("🔍🔍🔍 DEBUG: STEP 1 - Function entry point");
-        
         // Wrap everything in a try-catch to catch any errors
     
     // FORCE SKIP API CALLS FOR DEBUGGING
     let apiCallLimit = 0; // Unlimited
     let skipApiCalls = true; // SKIP ALL API CALLS
-    console.log("🔧 DEBUG: FORCING skipApiCalls = true to speed up debugging");
-    console.log("🔍🔍🔍 DEBUG: STEP 2 - Debug settings initialized");
     
     // Initialize API call counter for debug mode
     // Load limit from storage (user can change it in popup)
     // DISABLED FOR DEBUGGING - using forced values above
     // let apiCallLimit = DEBUG_API_CALL_LIMIT;
     // let skipApiCalls = DEBUG_SKIP_API_CALLS;
-    console.log("🔍🔍🔍 DEBUG: STEP 3 - About to check chrome.storage");
     if (typeof chrome !== 'undefined' && chrome.storage) {
-        console.log("🔍🔍🔍 DEBUG: STEP 3a - chrome.storage is available");
         try {
-            console.log("🔍🔍🔍 DEBUG: STEP 3b - About to await storage.get");
             const storageData = await new Promise(resolve => {
-                console.log("🔍🔍🔍 DEBUG: STEP 3c - Inside Promise, calling chrome.storage.local.get");
                 chrome.storage.local.get(['debugApiCallLimit', 'debugSkipApiCalls'], (result) => {
-                    console.log("🔍🔍🔍 DEBUG: STEP 3d - Storage callback received, result:", result);
                     resolve(result);
                 });
             });
-            console.log("🔍🔍🔍 DEBUG: STEP 3e - Promise resolved, storageData:", storageData);
             if (storageData.debugApiCallLimit !== undefined) {
                 apiCallLimit = parseInt(storageData.debugApiCallLimit) || 0;
             }
             if (storageData.debugSkipApiCalls !== undefined) {
                 skipApiCalls = storageData.debugSkipApiCalls;
             }
-            console.log("🔍🔍🔍 DEBUG: STEP 3f - Debug settings processed");
         } catch (error) {
             console.warn('Hired Always: Could not load debug settings from storage:', error);
-            console.log("🔍🔍🔍 DEBUG: STEP 3g - ERROR in storage load:", error);
         }
-    } else {
-        console.log("🔍🔍🔍 DEBUG: STEP 3h - chrome.storage NOT available");
     }
-    console.log("🚀 Debug settings loaded, apiCallLimit:", apiCallLimit, "skipApiCalls:", skipApiCalls);
-    console.log("🔍🔍🔍 DEBUG: STEP 3i - Debug settings loaded, continuing");
     
     if (typeof window !== 'undefined') {
-        console.log("🔍🔍🔍 DEBUG: STEP 3j - window is available");
         if (!window._debugApiCallCount) {
             window._debugApiCallCount = 0;
         }
         window._debugApiCallLimit = apiCallLimit; // Store limit in window for access in getAIResponse
         window._debugSkipApiCalls = skipApiCalls; // Store skip setting in window
-        if (skipApiCalls) {
-            console.log('🔧 DEBUG MODE: API calls will be SKIPPED - only logs will be saved.');
-        } else if (apiCallLimit && apiCallLimit > 0) {
-            console.log(`🔧 DEBUG MODE: API call limit set to ${apiCallLimit}. Only the first ${apiCallLimit} API calls will be executed.`);
-        } else {
-            console.log('🔧 DEBUG MODE: API call limit disabled (unlimited calls).');
-        }
     }
-    console.log("🚀 About to check PromptLogger availability...");
-    console.log("🔍🔍🔍 DEBUG: STEP 3k - About to check PromptLogger");
     
     // Initialize PromptLogger in injected context if available
     // Wait for PromptLogger to be loaded (scripts are injected asynchronously)
     let promptLoggerReady = false;
-    console.log("🔍🔍🔍 DEBUG: STEP 3l - Checking if PromptLogger is defined:", typeof PromptLogger);
     if (typeof PromptLogger !== 'undefined') {
         promptLoggerReady = true;
-        console.log("🔍🔍🔍 DEBUG: STEP 3m - PromptLogger already available");
     } else {
         // Wait up to 2 seconds for PromptLogger to load
-        console.log("Hired Always: Waiting for PromptLogger to load...");
-        console.log("🔍🔍🔍 DEBUG: STEP 3n - PromptLogger not available, waiting...");
         for (let i = 0; i < 20; i++) {
-            console.log(`🔍🔍🔍 DEBUG: STEP 3n-${i} - Waiting iteration ${i + 1}/20`);
             await new Promise(resolve => setTimeout(resolve, 100));
             if (typeof PromptLogger !== 'undefined') {
                 promptLoggerReady = true;
-                console.log(`Hired Always: PromptLogger loaded after ${(i + 1) * 100}ms`);
-                console.log("🔍🔍🔍 DEBUG: STEP 3o - PromptLogger loaded!");
                 break;
             }
-        }
-        if (!promptLoggerReady) {
-            console.log("🔍🔍🔍 DEBUG: STEP 3p - PromptLogger still not available after waiting");
         }
     }
     
@@ -2988,12 +2882,8 @@ async function autofillPage() {
             console.warn("Hired Always: Language detection failed, using English");
         }
     }
-    console.log("Hired Always: Detected language:", language);
-    console.log("🚀 About to load userData from storage...");
-    console.log("🔍🔍🔍 DEBUG: STEP 6 - Language detected, about to load userData");
 
     // Load userData and parsed resume data from temporary storage
-    console.log("🔍🔍🔍 DEBUG: STEP 7 - About to load storage data");
     const storageData = await new Promise(resolve => {
         try {
             chrome.storage.local.get(['_autofillData', 'parsedResumeData', 'companyCustomData'], (result) => {
@@ -3075,9 +2965,6 @@ async function autofillPage() {
         hasParsedResume: !!parsedResumeData,
         language: language
     });
-    console.log("✅✅✅ About to define helper functions and start main logic...");
-    console.log("✅✅✅ fullProfileData constructed, keys:", Object.keys(fullProfileData || {}));
-    console.log("✅✅✅ About to define getAIResponse and other helper functions...");
 
     // --- HELPER FUNCTIONS ---
     async function simulateClick(element) {
@@ -5104,28 +4991,12 @@ ${resumeJsonContext ? '5. Use the resume JSON above for detailed information whe
                 
                 // Save immediately (before the API call) - AWAIT to ensure it's saved
                 try {
-                    console.log('💾 Calling saveToStorage...');
                     console.log('💾 Logs count before save:', PromptLogger.logs?.length || 0);
                     console.log('💾 chrome.storage available?', typeof chrome !== 'undefined' && !!chrome.storage);
                     
                     const saveSuccess = await PromptLogger.saveToStorage();
                     
-                    console.log('💾 saveToStorage returned:', saveSuccess);
-                    
                     if (saveSuccess) {
-                        console.log('✅✅✅ SUCCESS: Prompt log saved to storage!');
-                        console.log('✅ logId:', logId);
-                        console.log('✅ prompt size:', enhancedPrompt.length);
-                        
-                        // Verify it was saved by reading back
-                        chrome.storage.local.get(['promptLogs'], (result) => {
-                            console.log('🔍 Verification: Reading back from storage...');
-                            console.log('🔍 Storage has promptLogs?', !!result.promptLogs);
-                            console.log('🔍 Storage prompts count:', result.promptLogs?.prompts?.length || 0);
-                            if (result.promptLogs?.prompts) {
-                                console.log('🔍 Last saved log ID:', result.promptLogs.prompts[result.promptLogs.prompts.length - 1]?.id);
-                            }
-                        });
                     } else {
                         console.error('❌❌❌ FAILED: saveToStorage returned false');
                         console.error('❌ PromptLogger state:', {
@@ -5176,7 +5047,6 @@ ${resumeJsonContext ? '5. Use the resume JSON above for detailed information whe
                     shouldSkipApiCall = true;
                 } else {
                     window._debugApiCallCount++;
-                    console.log(`🔧 DEBUG MODE: API call ${window._debugApiCallCount}/${limit}`);
                 }
             }
         }
@@ -5530,29 +5400,11 @@ ${resumeJsonContext ? '5. Use the resume JSON above for detailed information whe
         }
     }
 
-    // Log that helper functions are all defined
-    console.log('✅✅✅ All helper functions defined successfully');
-    console.log('✅✅✅ getAIResponse function available?', typeof getAIResponse === 'function');
-    console.log('✅✅✅ PromptLogger available?', typeof PromptLogger !== 'undefined');
-    console.log('✅✅✅ About to start MAIN SCRIPT LOGIC...');
-    console.log('🔍 DEBUG: Checking if we can proceed to main logic...');
-    console.log('🔍 DEBUG: fullProfileData exists?', !!fullProfileData);
-    console.log('🔍 DEBUG: userData exists?', !!userData);
-    console.log("🔍🔍🔍 DEBUG: STEP 11 - Helper functions defined, entering MAIN LOGIC");
-
     // --- MAIN SCRIPT LOGIC ---
-    console.log("🔍🔍🔍 DEBUG: STEP 12 - About to enter try block");
     try {
-        console.log('✅✅✅ REACHED MAIN SCRIPT LOGIC SECTION');
-        console.log('✅✅✅ This means autofillPage is running!');
-        console.log('🔍 DEBUG: Inside try block, about to extract job title...');
-        console.log("🔍🔍🔍 DEBUG: STEP 13 - Inside try block");
-
     const jobTitle = document.querySelector('h1')?.innerText || document.querySelector('h2')?.innerText || '';
-    console.log('✅ Job title extracted:', jobTitle);
     let jobDescription = '';
     try {
-        console.log('✅ About to extract job description...');
         const ldJsonScript = document.querySelector('script[type="application/ld+json"]');
         if (ldJsonScript) {
             const jsonData = JSON.parse(ldJsonScript.textContent);
@@ -5568,13 +5420,8 @@ ${resumeJsonContext ? '5. Use the resume JSON above for detailed information whe
             if (descDiv) jobDescription = descDiv.innerText;
         }
     } catch(e) { console.error("Hired Always: Could not parse page context:", e); }
-    console.log('✅ Job description extracted, length:', jobDescription.length);
-    console.log('✅✅✅ About to create workHistoryPrompt...');
-    console.log('✅✅✅ fullProfileData available?', !!fullProfileData);
-    console.log('✅✅✅ fullProfileData keys:', fullProfileData ? Object.keys(fullProfileData) : 'N/A');
 
     // userData was already loaded at the start of the function
-    console.log("✅✅✅ Hired Always: Starting form filling process...");
 
     const workHistoryPrompt = `Extract work experience from the resume with MAXIMUM ACCURACY. Only include information explicitly stated in the resume.
 
@@ -5616,7 +5463,6 @@ Return ONLY a valid JSON array with this exact structure:
     
     if (parsedResume && parsedResume.workExperience && Array.isArray(parsedResume.workExperience) && parsedResume.workExperience.length > 0) {
         // Use existing work experience data instead of calling AI
-        console.log('✅ Using existing work experience data from parsedResumeData');
         workHistory = parsedResume.workExperience.map(job => ({
             jobTitle: job.jobTitle || '',
             company: job.company || '',
@@ -5705,7 +5551,6 @@ Return ONLY a valid JSON array with this exact structure:
     
     if (parsedResume && parsedResume.education && Array.isArray(parsedResume.education) && parsedResume.education.length > 0) {
         // Use existing education data instead of calling AI
-        console.log('✅ Using existing education data from parsedResumeData');
         educationHistory = parsedResume.education.map(edu => ({
             degree: edu.degree || '',
             school: edu.school || '',
@@ -5900,13 +5745,9 @@ Return ONLY a valid JSON array with this structure:
     }
 
     // Wait for dynamic content to load (important for SPAs)
-    console.log('⏸️ Hired Always: Waiting 1500ms for dynamic content to load...');
     await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log('✅ Wait complete, discovering form elements...');
 
     let allElements = discoverFormElements();
-    console.log(`✅ Hired Always: Initial discovery found ${allElements.length} form elements`);
-    console.log('✅ allElements array:', allElements);
 
     // Check for dynamic content loading (React/Vue/Angular apps)
     let attempts = 0;
@@ -5958,12 +5799,7 @@ Return ONLY a valid JSON array with this structure:
     const totalFields = allElements.length;
     let currentFieldIndex = 0;
 
-    console.log('🔄🔄🔄 STARTING FOR LOOP - Processing', totalFields, 'elements');
-    console.log('🔍 DEBUG: Loop starting, allElements array check:', Array.isArray(allElements) ? 'YES' : 'NO');
-    console.log('🔍 DEBUG: Loop will iterate', allElements.length, 'times');
     for (const el of allElements) {
-        console.log('🔄 Loop iteration', currentFieldIndex + 1, 'of', totalFields);
-        console.log('🔍 DEBUG: Processing element:', el.tagName, el.type || el.getAttribute('role') || 'no-type', el.name || el.id || 'no-identifier');
         currentFieldIndex++;
         const fieldName = el.name || el.id || el.getAttribute('aria-label') || el.placeholder || `Field ${currentFieldIndex}`;
         
@@ -5974,7 +5810,6 @@ Return ONLY a valid JSON array with this structure:
             const style = window.getComputedStyle(el);
             // More accurate visibility check - only skip truly hidden elements
             if (el.disabled || el.readOnly || style.display === 'none' || style.visibility === 'hidden' || el.offsetParent === null) {
-                console.log(`Hired Always: Skipping disabled/hidden element:`, el);
                 updateProgress(currentFieldIndex, totalFields, fieldName, 'skipped', 'Hidden/disabled');
                 continue;
             }

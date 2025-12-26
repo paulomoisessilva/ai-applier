@@ -272,13 +272,6 @@ const FormReviewer = {
             review.requiredFieldsCompletion = 100;
         }
 
-        console.log('FormReviewer: Review complete', {
-            total: review.totalFields,
-            filled: review.filledFields.length,
-            empty: review.emptyFields.length,
-            errors: review.errors.length,
-            completion: review.completionPercentage + '%'
-        });
 
         return review;
     },

@@ -14,7 +14,6 @@ const PromptLogger = {
         this.sessionId = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         this.startTime = new Date().toISOString();
         this.logs = [];
-        console.log('📝 PromptLogger initialized:', this.sessionId);
     },
 
     /**
@@ -22,19 +21,9 @@ const PromptLogger = {
      * @param {Object} data - Prompt and response data
      */
     logPrompt(data) {
-        console.log('📝 PromptLogger.logPrompt called!');
-        console.log('📝 Current logs count:', this.logs.length);
-        console.log('📝 Data received:', {
-            hasField: !!data.field,
-            hasSystemPrompt: !!data.systemPrompt,
-            hasUserPrompt: !!data.userPrompt,
-            fullPromptLength: data.fullPrompt?.length || 0
-        });
-        
         if (this.logs.length >= this.maxLogs) {
             // Remove oldest logs if limit reached
             this.logs.shift();
-            console.log('📝 Removed oldest log (max logs reached)');
         }
 
         const logEntry = {
@@ -63,9 +52,6 @@ const PromptLogger = {
         };
 
         this.logs.push(logEntry);
-        console.log('📝 Log entry added! ID:', logEntry.id);
-        console.log('📝 New logs count:', this.logs.length);
-        console.log('📝 Full prompt (first 200 chars):', logEntry.prompt.full.substring(0, 200));
         return logEntry.id;
     },
 
@@ -180,7 +166,6 @@ const PromptLogger = {
             URL.revokeObjectURL(url);
         }, 200);
         
-        console.log('📥 Prompt logs downloaded:', filename, '- Total prompts:', jsonData.prompts.length);
         return filename;
     },
 
@@ -188,12 +173,6 @@ const PromptLogger = {
      * Save logs to chrome.storage.local
      */
     async saveToStorage() {
-        console.log('💾💾💾 saveToStorage CALLED!');
-        console.log('💾 Current logs count:', this.logs?.length || 0);
-        console.log('💾 chrome available?', typeof chrome !== 'undefined');
-        console.log('💾 chrome.storage available?', typeof chrome !== 'undefined' && !!chrome.storage);
-        console.log('💾 chrome.storage.local available?', typeof chrome !== 'undefined' && !!chrome.storage?.local);
-        
         try {
             // Check if chrome.storage is available
             if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) {
@@ -210,11 +189,6 @@ const PromptLogger = {
                 return false;
             }
             
-            console.log('💾 Starting save process...');
-            console.log('💾 Logs to save:', this.logs.length);
-            console.log('💾 First log ID:', this.logs[0]?.id);
-            console.log('💾 Last log ID:', this.logs[this.logs.length - 1]?.id);
-            
             // Load existing logs from storage to merge
             const existing = await new Promise((resolve, reject) => {
                 chrome.storage.local.get(['promptLogs'], (result) => {
@@ -230,7 +204,6 @@ const PromptLogger = {
             
             if (existing.promptLogs && existing.promptLogs.prompts) {
                 existingLogs = existing.promptLogs.prompts || [];
-                console.log('💾 saveToStorage: Found', existingLogs.length, 'existing logs in storage');
             }
             
             // Merge logs: combine existing with current, avoiding duplicates by ID
@@ -254,21 +227,13 @@ const PromptLogger = {
                 }
             }
             
-            console.log('💾 Merge complete - added:', addedCount, 'updated:', updatedCount, 'total:', mergedLogs.length);
-            
             // Update this.logs with merged data to keep in sync
             this.logs = mergedLogs;
             
             let jsonData = this.exportToJSON();
-            console.log('💾 JSON data prepared:', {
-                sessionId: jsonData.sessionId,
-                totalPrompts: jsonData.totalPrompts,
-                promptsLength: jsonData.prompts.length
-            });
             
             // Limit size - only save last 500 logs
             if (jsonData.prompts.length > 500) {
-                console.log('💾 Limiting to last 500 logs (was', jsonData.prompts.length, ')');
                 jsonData.prompts = jsonData.prompts.slice(-500);
                 this.logs = jsonData.prompts; // Update in-memory logs too
             }
@@ -276,12 +241,6 @@ const PromptLogger = {
             // Validate and prepare data for storage
             const jsonString = JSON.stringify(jsonData);
             const dataSize = jsonString.length;
-            console.log('💾 Saving to chrome.storage.local.set...');
-            console.log('💾 Data to save:', {
-                promptsCount: jsonData.prompts.length,
-                sessionId: jsonData.sessionId,
-                dataSize: dataSize
-            });
             
             // Chrome storage has a limit of ~10MB per item, but we'll be conservative
             // If data is too large, truncate oldest logs
@@ -300,7 +259,6 @@ const PromptLogger = {
                 if (truncated) {
                     this.logs = jsonData.prompts;
                     jsonData.totalPrompts = jsonData.prompts.length;
-                    console.log('⚠️ Truncated to', jsonData.prompts.length, 'logs');
                 }
             }
             
@@ -342,7 +300,6 @@ const PromptLogger = {
                     statistics: jsonData.statistics
                 };
                 jsonData = cleanedData;
-                console.log('✅ Cleaned data for serialization');
             }
             
             // Save to storage using Promise wrapper
@@ -357,17 +314,10 @@ const PromptLogger = {
                         console.error('❌ Data size:', JSON.stringify(jsonData).length);
                         reject(chrome.runtime.lastError);
                     } else {
-                        console.log('✅✅✅ SUCCESS: Prompt logs saved to storage!');
-                        console.log('✅ Saved', jsonData.prompts.length, 'entries');
-                        console.log('✅ Session ID:', jsonData.sessionId);
-                        console.log('✅ Final data size:', JSON.stringify(jsonData).length);
-                        
                         // Verify it was saved by reading back
                         chrome.storage.local.get(['promptLogs'], (verifyResult) => {
                             if (chrome.runtime.lastError) {
                                 console.warn('⚠️ Could not verify save:', chrome.runtime.lastError);
-                            } else if (verifyResult.promptLogs) {
-                                console.log('✅ Verification: Storage contains', verifyResult.promptLogs.prompts?.length || 0, 'prompts');
                             }
                         });
                         
@@ -376,7 +326,6 @@ const PromptLogger = {
                 });
             });
             
-            console.log('💾 saveToStorage returning true');
             return true;
         } catch (error) {
             console.error('💾 Error saving prompt logs:', error);
@@ -396,21 +345,17 @@ const PromptLogger = {
     async loadFromStorage() {
         try {
             const result = await chrome.storage.local.get(['promptLogs', 'promptLogsTimestamp']);
-            console.log('📂 loadFromStorage: Storage result keys:', Object.keys(result));
             
             if (result.promptLogs) {
                 const storageLogs = result.promptLogs.prompts || [];
                 const storageSessionId = result.promptLogs.sessionId;
                 const storageStartTime = result.promptLogs.startTime;
                 
-                console.log('📂 loadFromStorage: Found', storageLogs.length, 'logs in storage');
-                
                 // If we have no logs in memory, just use storage logs directly
                 if (!this.logs || this.logs.length === 0) {
                     this.logs = [...storageLogs];
                     this.sessionId = storageSessionId || this.sessionId;
                     this.startTime = storageStartTime || this.startTime;
-                    console.log('📂 loadFromStorage: Loaded logs directly (memory was empty), total:', this.logs.length);
                 } else {
                     // Merge with current logs, avoiding duplicates
                     const existingIds = new Set(this.logs.map(log => log.id));
@@ -436,7 +381,6 @@ const PromptLogger = {
                         }
                     }
                     
-                    console.log('📂 loadFromStorage: Merged logs - added:', addedCount, 'updated:', updatedCount, 'total:', this.logs.length);
                 }
                 
                 // Use storage session info if current session is empty
@@ -444,10 +388,6 @@ const PromptLogger = {
                     this.sessionId = storageSessionId;
                     this.startTime = storageStartTime;
                 }
-                
-                console.log('📂 Prompt logs loaded from storage, total:', this.logs.length);
-            } else {
-                console.log('📂 No prompt logs found in storage');
             }
         } catch (error) {
             console.error('Error loading prompt logs:', error);
@@ -477,7 +417,6 @@ const PromptLogger = {
             }
         }
         
-        console.log('📊 Logs merged, total:', this.logs.length);
     }
 };
 

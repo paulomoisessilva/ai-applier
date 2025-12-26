@@ -187,7 +187,6 @@ const I18n = {
      */
     async init() {
         this.currentLang = LanguageDetector ? LanguageDetector.getBrowserLanguage() : 'en';
-        console.log('I18n: Initialized with language:', this.currentLang);
     },
 
     /**

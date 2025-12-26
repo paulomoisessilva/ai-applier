@@ -13,7 +13,6 @@ const LanguageDetector = {
             if (htmlLang) {
                 const lang = htmlLang.toLowerCase().substring(0, 2);
                 if (lang === 'pt' || lang === 'en') {
-                    console.log('LanguageDetector: Detected from HTML lang:', lang);
                     return lang;
                 }
             }
@@ -23,7 +22,6 @@ const LanguageDetector = {
             if (navLang) {
                 const lang = navLang.toLowerCase().substring(0, 2);
                 if (lang === 'pt' || lang === 'en') {
-                    console.log('LanguageDetector: Detected from navigator:', lang);
                     return lang;
                 }
             }
@@ -31,7 +29,6 @@ const LanguageDetector = {
             // Method 3: URL patterns
             const url = window.location.href.toLowerCase();
             if (url.includes('.com.br') || url.includes('.pt/') || url.includes('/pt/') || url.includes('/pt-')) {
-                console.log('LanguageDetector: Detected from URL (Portuguese pattern)');
                 return 'pt';
             }
             if (url.includes('.com') || url.includes('.org') || url.includes('.net')) {
@@ -44,16 +41,13 @@ const LanguageDetector = {
             const enIndicators = this.countEnglishIndicators(pageText);
 
             if (ptIndicators > enIndicators * 1.5) {
-                console.log('LanguageDetector: Detected from text analysis (Portuguese)');
                 return 'pt';
             }
             if (enIndicators > ptIndicators * 1.5) {
-                console.log('LanguageDetector: Detected from text analysis (English)');
                 return 'en';
             }
 
             // Fallback: Default to English
-            console.log('LanguageDetector: Could not detect, defaulting to English');
             return 'en';
         } catch (error) {
             console.error('LanguageDetector: Error detecting language:', error);

@@ -530,7 +530,6 @@ DO NOT leave arrays empty if the information exists in the resume!`;
             const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text.trim() || '';
 
             // #region agent log - Log raw AI response
-            console.log('🤖 AI Raw Response (first 1000 chars):', jsonText.substring(0, 1000));
             fetch('http://127.0.0.1:7245/ingest/72cb7de1-6c01-4e2b-9456-ac785ed71789',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'resume-parser.js:329',message:'AI raw response received',data:{responseLength:jsonText.length,responsePreview:jsonText.substring(0, 500),fullResponse:jsonText},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'A'})}).catch(()=>{});
             // #endregion
 
@@ -563,7 +562,6 @@ DO NOT leave arrays empty if the information exists in the resume!`;
             }
 
             // #region agent log - Log cleaned JSON
-            console.log('🔧 Cleaned JSON (first 500 chars):', cleaned.substring(0, 500));
             fetch('http://127.0.0.1:7245/ingest/72cb7de1-6c01-4e2b-9456-ac785ed71789',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'resume-parser.js:241',message:'Cleaned JSON before parsing',data:{cleanedLength:cleaned.length,cleanedPreview:cleaned.substring(0, 200)},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'B'})}).catch(()=>{});
             // #endregion
 
@@ -583,13 +581,6 @@ DO NOT leave arrays empty if the information exists in the resume!`;
             }
             
             // #region agent log - Log parsed data structure BEFORE validation
-            console.log('✅ Parsed Data Structure (BEFORE validation):', {
-                hasPersonalInfo: !!parsedData.personalInfo,
-                personalInfoKeys: parsedData.personalInfo ? Object.keys(parsedData.personalInfo) : [],
-                workExpCount: parsedData.workExperience?.length || 0,
-                educationCount: parsedData.education?.length || 0,
-                fullData: parsedData
-            });
             // #endregion
             
             // Validate and ensure structure

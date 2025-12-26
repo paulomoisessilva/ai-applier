@@ -7,9 +7,6 @@ const JobExtractor = {
      * @returns {Promise<Object>} Extracted job information
      */
     async extractJobInfo() {
-        console.log('🔍 extractJobInfo: Starting job info extraction...');
-        console.log('   Current URL:', window.location.href);
-
         const jobInfo = {
             position: await this.extractJobTitle(),
             company: await this.extractCompanyName(),
@@ -18,7 +15,6 @@ const JobExtractor = {
             jobType: await this.extractJobType()
         };
 
-        console.log('📊 Job Info Extracted:', jobInfo);
         return jobInfo;
     },
 
@@ -101,7 +97,6 @@ const JobExtractor = {
                 if (input) {
                     const value = input.value || input.textContent || input.innerText;
                     if (value && value.trim().length > 2 && value.trim().length < 100) {
-                        console.log('Company extracted from form field:', value.trim());
                         return value.trim();
                     }
                 }

@@ -45,7 +45,6 @@ const CompanyCustomData = {
                     if (chrome.runtime.lastError) {
                         reject(chrome.runtime.lastError);
                     } else {
-                        console.log('CompanyCustomData: Saved data for', domain);
                         resolve();
                     }
                 });
@@ -71,7 +70,6 @@ const CompanyCustomData = {
                 const domain = this.extractDomain(companyUrl);
                 const data = companyData[domain] || null;
                 
-                console.log('CompanyCustomData: Retrieved data for', domain, data ? 'found' : 'not found');
                 resolve(data);
             });
         });
@@ -140,7 +138,6 @@ const CompanyCustomData = {
                     if (chrome.runtime.lastError) {
                         reject(chrome.runtime.lastError);
                     } else {
-                        console.log('CompanyCustomData: Deleted data for', domain);
                         resolve();
                     }
                 });
