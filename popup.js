@@ -123,50 +123,6 @@ try {
         // It will load from storage if logs exist, or initialize new session if not
         // No need to call init() here as it would clear existing logs
         
-        // Setup debug API limit input
-        const debugApiLimitInput = document.getElementById('debugApiLimit');
-        if (debugApiLimitInput) {
-            // Load saved limit from storage
-            chrome.storage.local.get(['debugApiCallLimit'], (result) => {
-                if (result.debugApiCallLimit !== undefined) {
-                    debugApiLimitInput.value = result.debugApiCallLimit;
-                }
-            });
-            
-            // Save limit when changed
-            debugApiLimitInput.addEventListener('change', (e) => {
-                const limit = parseInt(e.target.value) || 0;
-                chrome.storage.local.set({ debugApiCallLimit: limit });
-                if (statusEl) {
-                    statusEl.textContent = `🔧 Debug limit set to ${limit === 0 ? 'unlimited' : limit}`;
-                    statusEl.style.color = '#f59e0b';
-                    setTimeout(() => statusEl.textContent = '', 2000);
-                }
-            });
-        }
-        
-        // Setup debug skip API calls checkbox
-        const debugSkipApiCallsCheckbox = document.getElementById('debugSkipApiCalls');
-        if (debugSkipApiCallsCheckbox) {
-            // Load saved setting from storage
-            chrome.storage.local.get(['debugSkipApiCalls'], (result) => {
-                if (result.debugSkipApiCalls !== undefined) {
-                    debugSkipApiCallsCheckbox.checked = result.debugSkipApiCalls;
-                }
-            });
-            
-            // Save setting when changed
-            debugSkipApiCallsCheckbox.addEventListener('change', (e) => {
-                const skip = e.target.checked;
-                chrome.storage.local.set({ debugSkipApiCalls: skip });
-                if (statusEl) {
-                    statusEl.textContent = `🔧 ${skip ? 'API calls will be skipped (logs only)' : 'API calls enabled'}`;
-                    statusEl.style.color = '#f59e0b';
-                    setTimeout(() => statusEl.textContent = '', 2000);
-                }
-            });
-        }
-        
         // Setup download prompt logs button
         const downloadPromptLogsBtn = document.getElementById('downloadPromptLogs');
         if (downloadPromptLogsBtn) {
@@ -642,7 +598,6 @@ try {
                 const limit = window._debugApiCallLimit || (typeof DEBUG_API_CALL_LIMIT !== 'undefined' ? DEBUG_API_CALL_LIMIT : 0) || 0;
                 if (limit > 0) {
                     if (window._debugApiCallCount >= limit) {
-                        console.warn(`🔧 DEBUG MODE: API call limit reached (${limit}). Skipping this API call.`);
                         return ''; // Return empty string to skip this call
                     }
                     window._debugApiCallCount++;
@@ -2797,15 +2752,10 @@ async function autofillPage() {
         
         // Wrap everything in a try-catch to catch any errors
     
-    // FORCE SKIP API CALLS FOR DEBUGGING
-    let apiCallLimit = 0; // Unlimited
-    let skipApiCalls = true; // SKIP ALL API CALLS
-    
     // Initialize API call counter for debug mode
     // Load limit from storage (user can change it in popup)
-    // DISABLED FOR DEBUGGING - using forced values above
-    // let apiCallLimit = DEBUG_API_CALL_LIMIT;
-    // let skipApiCalls = DEBUG_SKIP_API_CALLS;
+    let apiCallLimit = 0; // Unlimited by default
+    let skipApiCalls = false; // API calls enabled
     if (typeof chrome !== 'undefined' && chrome.storage) {
         try {
             const storageData = await new Promise(resolve => {
@@ -5042,8 +4992,6 @@ ${resumeJsonContext ? '5. Use the resume JSON above for detailed information whe
             const limit = window._debugApiCallLimit || (typeof DEBUG_API_CALL_LIMIT !== 'undefined' ? DEBUG_API_CALL_LIMIT : 0) || 0;
             if (limit > 0) {
                 if (window._debugApiCallCount >= limit) {
-                    console.warn(`🔧 DEBUG MODE: API call limit reached (${limit}). Skipping this API call.`);
-                    console.warn(`🔧 DEBUG MODE: To change the limit, use the input field in the extension popup or edit DEBUG_API_CALL_LIMIT in popup.js`);
                     shouldSkipApiCall = true;
                 } else {
                     window._debugApiCallCount++;
@@ -5128,7 +5076,6 @@ ${resumeJsonContext ? '5. Use the resume JSON above for detailed information whe
         // DEBUG MODE: Skip API call and only save log
         const shouldSkipApiCall2 = (typeof window !== 'undefined' && window._debugSkipApiCalls) || (typeof DEBUG_SKIP_API_CALLS !== 'undefined' ? DEBUG_SKIP_API_CALLS : false);
         if (shouldSkipApiCall2) {
-            console.log('🔧 DEBUG MODE: Skipping API call, log already saved. Returning empty response.');
             // Update log to indicate it was skipped
             if (logId && typeof PromptLogger !== 'undefined' && PromptLogger.logs) {
                 const logEntry = PromptLogger.logs.find(log => log.id === logId);
